@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'core/theme/app_theme.dart';
+import 'features/splash/splash_screen.dart';
 
 void main() => runApp(const YarKharidApp());
 
@@ -17,11 +18,7 @@ class YarKharidApp extends StatelessWidget {
       locale: const Locale('fa'),
       supportedLocales: const [Locale('fa')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const Scaffold(
-        body: Center(
-          child: Text('یار خرید', style: TextStyle(fontSize: 28)),
-        ),
-      ),
+      home: const SplashScreen(),
     );
   }
 }
