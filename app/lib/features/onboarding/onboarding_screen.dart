@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
+import '../auth/login_screen.dart';
 
 class _OnboardingPage {
   final IconData icon;
@@ -52,7 +53,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _next() {
     if (_isLast) {
-      // TODO: رفتن به صفحه‌ی ورود (در قدم‌های بعدی)
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      );
       return;
     }
     _controller.nextPage(
