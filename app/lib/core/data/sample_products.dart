@@ -1,7 +1,12 @@
 import '../models/product.dart';
 
 // قیمت‌ها و مشخصات آزمایشی هستند. بعداً از دیتابیس واقعی می‌آیند.
-const _digikala = 'https://www.digikala.com';
+//
+// برای لینک دقیق یک محصول، آدرس صفحه‌اش رو از مرورگر کپی کن و اضافه کن:
+//   storeLinks: {
+//     'digikala': 'آدرس کپی‌شده',
+//     'torob': 'آدرس کپی‌شده',
+//   },
 
 const List<Product> sampleProducts = [
   Product(
@@ -17,7 +22,6 @@ const List<Product> sampleProducts = [
       'حافظه': '۲۵۶ گیگابایت',
       'باتری': '۵۰۰۰ میلی‌آمپر',
     },
-    digikalaUrl: _digikala,
   ),
   Product(
     id: 'p2',
@@ -32,7 +36,6 @@ const List<Product> sampleProducts = [
       'حافظه': '۲۵۶ گیگابایت',
       'باتری': '۵۰۳۰ میلی‌آمپر',
     },
-    digikalaUrl: _digikala,
   ),
   Product(
     id: 'p3',
@@ -47,7 +50,6 @@ const List<Product> sampleProducts = [
       'حافظه': '۱۲۸ گیگابایت',
       'باتری': '۳۳۴۹ میلی‌آمپر',
     },
-    digikalaUrl: _digikala,
   ),
   Product(
     id: 'p4',
@@ -62,7 +64,6 @@ const List<Product> sampleProducts = [
       'حافظه': '۵۱۲ گیگابایت SSD',
       'پردازنده': 'Core i5',
     },
-    digikalaUrl: _digikala,
   ),
   Product(
     id: 'p5',
@@ -77,7 +78,6 @@ const List<Product> sampleProducts = [
       'حافظه': '۵۱۲ گیگابایت SSD',
       'پردازنده': 'Ryzen 5',
     },
-    digikalaUrl: _digikala,
   ),
   Product(
     id: 'p6',
@@ -91,7 +91,6 @@ const List<Product> sampleProducts = [
       'ظرفیت': '۳ لیتر',
       'وزن': '۵ کیلوگرم',
     },
-    digikalaUrl: _digikala,
   ),
   Product(
     id: 'p7',
@@ -104,7 +103,6 @@ const List<Product> sampleProducts = [
       'توان': '۷۵۰ وات',
       'جنس صفحه': 'نچسب',
     },
-    digikalaUrl: _digikala,
   ),
   Product(
     id: 'p8',
@@ -117,6 +115,5 @@ const List<Product> sampleProducts = [
       'جنس': 'پارچه‌ای تنفس‌پذیر',
       'کاربری': 'پیاده‌روی و دویدن',
     },
-    digikalaUrl: _digikala,
   ),
 ];

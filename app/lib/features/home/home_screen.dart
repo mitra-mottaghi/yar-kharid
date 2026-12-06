@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/data/sample_products.dart';
 import '../../core/theme/app_colors.dart';
 import '../products/product_card.dart';
+import '../products/product_detail_screen.dart';
 import '../products/product_list_screen.dart';
 
 class _Category {
@@ -65,7 +66,14 @@ class HomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           for (final p in sampleProducts.take(3)) ...[
-            ProductCard(product: p),
+            ProductCard(
+              product: p,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ProductDetailScreen(product: p),
+                ),
+              ),
+            ),
             const SizedBox(height: 12),
           ],
         ],

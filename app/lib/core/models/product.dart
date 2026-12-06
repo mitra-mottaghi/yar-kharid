@@ -6,7 +6,10 @@ class Product {
   final double rating;
   final String description;
   final Map<String, String> specs;
-  final String digikalaUrl;
+
+  /// لینک دقیق صفحه‌ی محصول در هر فروشگاه (اختیاری).
+  /// کلیدها: digikala, torob, technolife, emalls
+  final Map<String, String> storeLinks;
 
   const Product({
     required this.id,
@@ -16,7 +19,7 @@ class Product {
     required this.rating,
     required this.description,
     required this.specs,
-    required this.digikalaUrl,
+    this.storeLinks = const {},
   });
 }
 

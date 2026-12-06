@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/data/sample_products.dart';
 import '../../core/models/product.dart';
 import 'product_card.dart';
+import 'product_detail_screen.dart';
 
 enum _Sort { none, cheapest, expensive, topRated }
 
@@ -102,10 +103,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     separatorBuilder: (context, index) =>
                         const SizedBox(height: 12),
                     itemBuilder: (context, i) {
+                      final product = products[i];
                       return ProductCard(
-                        product: products[i],
-                        // TODO: رفتن به صفحه‌ی جزئیات (قدم بعد)
-                        onTap: () {},
+                        product: product,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                ProductDetailScreen(product: product),
+                          ),
+                        ),
                       );
                     },
                   ),
