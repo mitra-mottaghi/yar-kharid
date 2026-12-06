@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/models/product.dart';
+import '../../core/state/favorites.dart';
 import '../../core/theme/app_colors.dart';
 
 class ProductCard extends StatelessWidget {
@@ -20,6 +21,7 @@ class ProductCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // جای عکس محصول؛ بعداً با عکس خودت عوضش کن
               Container(
@@ -69,6 +71,21 @@ class ProductCard extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              ValueListenableBuilder<Set<String>>(
+                valueListenable: Favorites.ids,
+                builder: (context, ids, child) {
+                  final liked = ids.contains(product.id);
+                  return IconButton(
+                    onPressed: () => Favorites.toggle(product.id),
+                    icon: Icon(
+                      liked
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      color: liked ? Colors.red : Colors.black45,
+                    ),
+                  );
+                },
               ),
             ],
           ),

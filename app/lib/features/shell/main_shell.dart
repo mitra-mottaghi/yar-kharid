@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../chat/chat_screen.dart';
+import '../favorites/favorites_screen.dart';
 import '../home/home_screen.dart';
 
 class MainShell extends StatefulWidget {
@@ -15,7 +16,7 @@ class _MainShellState extends State<MainShell> {
   static const _tabs = <Widget>[
     HomeScreen(),
     ChatScreen(),
-    _PlaceholderTab(title: 'علاقه‌مندی‌ها'),
+    FavoritesScreen(),
     _PlaceholderTab(title: 'پروفایل'),
   ];
 

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/data/stores.dart';
 import '../../core/models/product.dart';
+import '../../core/state/favorites.dart';
 import '../../core/theme/app_colors.dart';
 
 class ProductDetailScreen extends StatelessWidget {
@@ -24,7 +25,27 @@ class ProductDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('جزئیات محصول')),
+      appBar: AppBar(
+        title: const Text('جزئیات محصول'),
+        actions: [
+          ValueListenableBuilder<Set<String>>(
+            valueListenable: Favorites.ids,
+            builder: (context, ids, child) {
+              final liked = ids.contains(product.id);
+              return IconButton(
+                tooltip: liked ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها',
+                onPressed: () => Favorites.toggle(product.id),
+                icon: Icon(
+                  liked
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: liked ? Colors.red : null,
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
