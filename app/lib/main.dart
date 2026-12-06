@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'core/theme/app_theme.dart';
-import 'features/shell/main_shell.dart';
+import 'features/splash/splash_screen.dart';
 
 void main() => runApp(const YarKharidApp());
 
@@ -18,7 +18,7 @@ class YarKharidApp extends StatelessWidget {
       locale: const Locale('fa'),
       supportedLocales: const [Locale('fa')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const MainShell(),
+      home: const SplashScreen(),
     );
   }
 }

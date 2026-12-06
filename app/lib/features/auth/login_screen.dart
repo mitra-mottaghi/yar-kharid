@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
+import '../shell/main_shell.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -23,7 +24,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    // TODO: اتصال به بک‌اند (در قدم‌های بعدی)
+    // TODO: اتصال به بک‌اند (در قدم‌های بعدی)؛ فعلاً مستقیم وارد اپ می‌شویم
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const MainShell()),
+    );
   }
 
   @override
@@ -56,7 +60,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                     ),
                   ),
-                  const SizedBox(height: 20),
                   const Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text('لطفاً وارد حساب خود شوید'),
