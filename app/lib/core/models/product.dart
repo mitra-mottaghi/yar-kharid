@@ -1,0 +1,45 @@
+class Product {
+  final String id;
+  final String name;
+  final String category;
+  final int price;
+  final double rating;
+  final String description;
+  final Map<String, String> specs;
+  final String digikalaUrl;
+
+  const Product({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.price,
+    required this.rating,
+    required this.description,
+    required this.specs,
+    required this.digikalaUrl,
+  });
+}
+
+/// تبدیل ارقام انگلیسی به فارسی
+String toFa(String input) {
+  const en = '0123456789';
+  const fa = '۰۱۲۳۴۵۶۷۸۹';
+  var out = input;
+  for (var i = 0; i < en.length; i++) {
+    out = out.replaceAll(en[i], fa[i]);
+  }
+  return out;
+}
+
+/// مثال: 18900000 ← ۱۸,۹۰۰,۰۰۰ تومان
+String formatPrice(int price) {
+  final s = price.toString();
+  final buf = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
+    buf.write(s[i]);
+  }
+  return '${toFa(buf.toString())} تومان';
+}
+
+String formatRating(double rating) => toFa(rating.toStringAsFixed(1));

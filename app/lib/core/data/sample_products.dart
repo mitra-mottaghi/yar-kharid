@@ -1,0 +1,122 @@
+import '../models/product.dart';
+
+// قیمت‌ها و مشخصات آزمایشی هستند. بعداً از دیتابیس واقعی می‌آیند.
+const _digikala = 'https://www.digikala.com';
+
+const List<Product> sampleProducts = [
+  Product(
+    id: 'p1',
+    name: 'گوشی سامسونگ Galaxy A15',
+    category: 'موبایل',
+    price: 18900000,
+    rating: 4.8,
+    description: 'گوشی اقتصادی با صفحه‌نمایش بزرگ و باتری قوی.',
+    specs: {
+      'صفحه‌نمایش': '۶.۵ اینچ',
+      'رم': '۸ گیگابایت',
+      'حافظه': '۲۵۶ گیگابایت',
+      'باتری': '۵۰۰۰ میلی‌آمپر',
+    },
+    digikalaUrl: _digikala,
+  ),
+  Product(
+    id: 'p2',
+    name: 'گوشی شیائومی Redmi 13',
+    category: 'موبایل',
+    price: 16900000,
+    rating: 4.6,
+    description: 'گوشی با دوربین ۱۰۸ مگاپیکسلی و قیمت مناسب.',
+    specs: {
+      'صفحه‌نمایش': '۶.۷۹ اینچ',
+      'رم': '۸ گیگابایت',
+      'حافظه': '۲۵۶ گیگابایت',
+      'باتری': '۵۰۳۰ میلی‌آمپر',
+    },
+    digikalaUrl: _digikala,
+  ),
+  Product(
+    id: 'p3',
+    name: 'گوشی اپل iPhone 15',
+    category: 'موبایل',
+    price: 69900000,
+    rating: 4.9,
+    description: 'گوشی پرچم‌دار اپل با دوربین عالی.',
+    specs: {
+      'صفحه‌نمایش': '۶.۱ اینچ',
+      'رم': '۶ گیگابایت',
+      'حافظه': '۱۲۸ گیگابایت',
+      'باتری': '۳۳۴۹ میلی‌آمپر',
+    },
+    digikalaUrl: _digikala,
+  ),
+  Product(
+    id: 'p4',
+    name: 'لپ‌تاپ ایسوس Vivobook 15',
+    category: 'لپ‌تاپ',
+    price: 42000000,
+    rating: 4.4,
+    description: 'لپ‌تاپ مناسب کار روزمره و دانشجویی.',
+    specs: {
+      'صفحه‌نمایش': '۱۵.۶ اینچ',
+      'رم': '۱۶ گیگابایت',
+      'حافظه': '۵۱۲ گیگابایت SSD',
+      'پردازنده': 'Core i5',
+    },
+    digikalaUrl: _digikala,
+  ),
+  Product(
+    id: 'p5',
+    name: 'لپ‌تاپ لنوو IdeaPad 3',
+    category: 'لپ‌تاپ',
+    price: 35500000,
+    rating: 4.3,
+    description: 'لپ‌تاپ اقتصادی با عملکرد خوب.',
+    specs: {
+      'صفحه‌نمایش': '۱۵.۶ اینچ',
+      'رم': '۸ گیگابایت',
+      'حافظه': '۵۱۲ گیگابایت SSD',
+      'پردازنده': 'Ryzen 5',
+    },
+    digikalaUrl: _digikala,
+  ),
+  Product(
+    id: 'p6',
+    name: 'جاروبرقی بوشی',
+    category: 'لوازم خانگی',
+    price: 9800000,
+    rating: 4.2,
+    description: 'جاروبرقی قدرتمند با فیلتر هپا.',
+    specs: {
+      'توان': '۲۲۰۰ وات',
+      'ظرفیت': '۳ لیتر',
+      'وزن': '۵ کیلوگرم',
+    },
+    digikalaUrl: _digikala,
+  ),
+  Product(
+    id: 'p7',
+    name: 'ساندویچ‌ساز فیلیپس',
+    category: 'لوازم خانگی',
+    price: 2100000,
+    rating: 4.1,
+    description: 'ساندویچ‌ساز با صفحات نچسب.',
+    specs: {
+      'توان': '۷۵۰ وات',
+      'جنس صفحه': 'نچسب',
+    },
+    digikalaUrl: _digikala,
+  ),
+  Product(
+    id: 'p8',
+    name: 'کفش ورزشی مردانه',
+    category: 'پوشاک',
+    price: 3200000,
+    rating: 4.5,
+    description: 'کفش سبک و راحت برای پیاده‌روی و دویدن.',
+    specs: {
+      'جنس': 'پارچه‌ای تنفس‌پذیر',
+      'کاربری': 'پیاده‌روی و دویدن',
+    },
+    digikalaUrl: _digikala,
+  ),
+];

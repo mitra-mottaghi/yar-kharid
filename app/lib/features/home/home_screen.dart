@@ -1,17 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/data/sample_products.dart';
 import '../../core/theme/app_colors.dart';
+import '../products/product_card.dart';
+import '../products/product_list_screen.dart';
 
 class _Category {
   final IconData icon;
   final String label;
   const _Category(this.icon, this.label);
-}
-
-class _Product {
-  final String name;
-  final String price;
-  final String rating;
-  const _Product(this.name, this.price, this.rating);
 }
 
 const _categories = [
@@ -21,14 +17,16 @@ const _categories = [
   _Category(Icons.checkroom_rounded, 'پوشاک'),
 ];
 
-const _products = [
-  _Product('گوشی سامسونگ A15', '۱۸,۹۰۰,۰۰۰ تومان', '۴.۸'),
-  _Product('گوشی شیائومی Redmi 13', '۱۶,۹۰۰,۰۰۰ تومان', '۴.۶'),
-  _Product('هدفون سونی', '۲,۵۰۰,۰۰۰ تومان', '۴.۶'),
-];
-
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  void _openList(BuildContext context, [String? category]) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ProductListScreen(initialCategory: category),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,17 +41,31 @@ class HomeScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              for (final c in _categories) _CategoryItem(category: c),
+              for (final c in _categories)
+                _CategoryItem(
+                  category: c,
+                  onTap: () => _openList(context, c.label),
+                ),
             ],
           ),
           const SizedBox(height: 24),
-          const Text(
-            'پیشنهادهای هوشمند',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'پیشنهادهای هوشمند',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+              TextButton(
+                onPressed: () => _openList(context),
+                child: const Text('مشاهده همه'),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          for (final p in _products) ...[
-            _ProductCard(product: p),
+          for (final p in sampleProducts.take(3)) ...[
+            ProductCard(product: p),
             const SizedBox(height: 12),
           ],
         ],
@@ -67,15 +79,15 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return const Row(
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 24,
           backgroundColor: AppColors.green,
           child: Icon(Icons.person_rounded, color: AppColors.white),
         ),
-        const SizedBox(width: 12),
-        const Expanded(
+        SizedBox(width: 12),
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -114,100 +126,35 @@ class _SearchBar extends StatelessWidget {
 
 class _CategoryItem extends StatelessWidget {
   final _Category category;
-  const _CategoryItem({required this.category});
+  final VoidCallback onTap;
+
+  const _CategoryItem({required this.category, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
-          ),
-          child: Icon(category.icon, color: AppColors.green, size: 30),
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Column(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.gold.withValues(alpha: 0.5),
+                ),
+              ),
+              child: Icon(category.icon, color: AppColors.green, size: 30),
+            ),
+            const SizedBox(height: 6),
+            Text(category.label, style: const TextStyle(fontSize: 12)),
+          ],
         ),
-        const SizedBox(height: 6),
-        Text(category.label, style: const TextStyle(fontSize: 12)),
-      ],
-    );
-  }
-}
-
-class _ProductCard extends StatelessWidget {
-  final _Product product;
-  const _ProductCard({required this.product});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // جای عکس محصول؛ بعداً با عکس خودت عوضش کن
-          Container(
-            width: 90,
-            height: 90,
-            decoration: BoxDecoration(
-              color: AppColors.cream,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.image_rounded,
-              size: 40,
-              color: AppColors.gold,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.name,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                Text(product.price),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.star_rounded,
-                      size: 18,
-                      color: AppColors.orange,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(product.rating),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ElevatedButton.icon(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(0, 36),
-                  ),
-                  icon: const Icon(Icons.smart_toy_rounded, size: 18),
-                  label: const Text('بپرس از دستیار'),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
