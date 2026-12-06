@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../chat/chat_screen.dart';
 import '../favorites/favorites_screen.dart';
 import '../home/home_screen.dart';
+import '../profile/profile_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -17,7 +18,7 @@ class _MainShellState extends State<MainShell> {
     HomeScreen(),
     ChatScreen(),
     FavoritesScreen(),
-    _PlaceholderTab(title: 'پروفایل'),
+    ProfileScreen(),
   ];
 
   @override
@@ -49,22 +50,6 @@ class _MainShellState extends State<MainShell> {
             label: 'پروفایل',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  final String title;
-  const _PlaceholderTab({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        '$title\n(به‌زودی)',
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 20),
       ),
     );
   }
