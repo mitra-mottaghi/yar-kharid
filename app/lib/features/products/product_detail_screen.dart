@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/data/stores.dart';
 import '../../core/models/product.dart';
+import '../../core/state/compare.dart';
 import '../../core/state/favorites.dart';
 import '../../core/theme/app_colors.dart';
+import '../compare/compare_screen.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -22,18 +24,39 @@ class ProductDetailScreen extends StatelessWidget {
     }
   }
 
+  void _toggleCompare(BuildContext context) {
+    final ok = Compare.toggle(product.id);
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'حداکثر ${toFa(Compare.maxItems.toString())} محصول را می‌توان مقایسه کرد',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('جزئیات محصول'),
         actions: [
+          IconButton(
+            tooltip: 'مقایسه',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const CompareScreen()),
+            ),
+            icon: const Icon(Icons.compare_arrows_rounded),
+          ),
           ValueListenableBuilder<Set<String>>(
             valueListenable: Favorites.ids,
             builder: (context, ids, child) {
               final liked = ids.contains(product.id);
               return IconButton(
-                tooltip: liked ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها',
+                tooltip:
+                    liked ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها',
                 onPressed: () => Favorites.toggle(product.id),
                 icon: Icon(
                   liked
@@ -92,6 +115,25 @@ class ProductDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(product.description),
+          const SizedBox(height: 16),
+          ValueListenableBuilder<List<String>>(
+            valueListenable: Compare.ids,
+            builder: (context, ids, child) {
+              final added = ids.contains(product.id);
+              return OutlinedButton.icon(
+                onPressed: () => _toggleCompare(context),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                icon: Icon(
+                  added
+                      ? Icons.check_circle_rounded
+                      : Icons.compare_arrows_rounded,
+                ),
+                label: Text(added ? 'حذف از مقایسه' : 'افزودن به مقایسه'),
+              );
+            },
+          ),
           const SizedBox(height: 20),
           const Text(
             'مشخصات فنی',
