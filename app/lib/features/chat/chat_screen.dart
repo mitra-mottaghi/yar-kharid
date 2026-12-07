@@ -162,7 +162,7 @@ class _ChatScreenState extends State<ChatScreen> {
               decoration: InputDecoration(
                 hintText: 'پیامت رو بنویس...',
                 filled: true,
-                fillColor: AppColors.white,
+                fillColor: AppColors.field(context),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide.none,

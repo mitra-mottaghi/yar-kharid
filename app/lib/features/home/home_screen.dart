@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/data/sample_products.dart';
+import '../../core/state/navigation.dart';
+import '../../core/state/settings.dart';
 import '../../core/theme/app_colors.dart';
 import '../products/product_card.dart';
 import '../products/product_detail_screen.dart';
@@ -87,24 +89,36 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       children: [
-        CircleAvatar(
-          radius: 24,
-          backgroundColor: AppColors.green,
-          child: Icon(Icons.person_rounded, color: AppColors.white),
+        InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => AppNav.tabIndex.value = AppNav.profile,
+          child: const CircleAvatar(
+            radius: 24,
+            backgroundColor: AppColors.green,
+            child: Icon(Icons.person_rounded, color: AppColors.white),
+          ),
         ),
-        SizedBox(width: 12),
+        const SizedBox(width: 12),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'سلام! 👋',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              Text('امروز دنبال چی می‌گردی؟'),
-            ],
+          child: ValueListenableBuilder<String>(
+            valueListenable: Settings.username,
+            builder: (context, name, child) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'سلام $name! 👋',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Text('امروز دنبال چی می‌گردی؟'),
+                ],
+              );
+            },
           ),
         ),
       ],
@@ -122,7 +136,7 @@ class _SearchBar extends StatelessWidget {
         hintText: 'جستجو در محصولات...',
         prefixIcon: const Icon(Icons.search_rounded),
         filled: true,
-        fillColor: AppColors.white,
+        fillColor: AppColors.field(context),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
@@ -157,7 +171,11 @@ class _CategoryItem extends StatelessWidget {
                   color: AppColors.gold.withValues(alpha: 0.5),
                 ),
               ),
-              child: Icon(category.icon, color: AppColors.green, size: 30),
+              child: Icon(
+                category.icon,
+                color: AppColors.darkGreen,
+                size: 30,
+              ),
             ),
             const SizedBox(height: 6),
             Text(category.label, style: const TextStyle(fontSize: 12)),

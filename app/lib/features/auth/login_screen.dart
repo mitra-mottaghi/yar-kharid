@@ -56,10 +56,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      'خوش آمدی!',
+                      'خوش آمدید!',
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                     ),
                   ),
+                  const SizedBox(height: 16),
                   const Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Text('لطفاً وارد حساب خود شوید'),
@@ -119,7 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return InputDecoration(
       hintText: hint,
       filled: true,
-      fillColor: AppColors.white,
+      fillColor: AppColors.field(context),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(color: AppColors.gold.withValues(alpha: 0.6)),
