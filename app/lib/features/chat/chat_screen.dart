@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/services/chat_service.dart';
+import '../../core/state/settings.dart';
 import '../../core/theme/app_colors.dart';
 
 class _Message {
   final String text;
   final bool isUser;
-  const _Message(this.text, {required this.isUser});
+  final bool isError;
+  const _Message(this.text, {required this.isUser, this.isError = false});
 }
 
 const _suggestions = ['ارزان‌ترین', 'مقایسه کن', 'بهترین دوربین'];
@@ -42,6 +45,17 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
+  /// تاریخچه‌ای که به سرور می‌فرستیم: بدون خوش‌آمدگویی اول و پیام‌های خطا.
+  List<Map<String, String>> _history() {
+    final items = _messages.skip(1).where((m) => !m.isError).toList();
+    final recent =
+        items.length > 20 ? items.sublist(items.length - 20) : items;
+    return [
+      for (final m in recent)
+        {'role': m.isUser ? 'user' : 'assistant', 'content': m.text},
+    ];
+  }
+
   Future<void> _send(String text) async {
     final t = text.trim();
     if (t.isEmpty || _typing) return;
@@ -53,17 +67,21 @@ class _ChatScreenState extends State<ChatScreen> {
     _controller.clear();
     _scrollToBottom();
 
-    // TODO: اتصال به دیپ‌سیک از طریق بک‌اند (در قدم‌های بعدی)
-    await Future.delayed(const Duration(seconds: 1));
+    String reply;
+    var failed = false;
+    try {
+      reply = await ChatService.send(
+        messages: _history(),
+        username: Settings.username.value,
+      );
+    } catch (_) {
+      reply = 'ارتباط با سرور برقرار نشد. مطمئن شو بک‌اند روشن است.';
+      failed = true;
+    }
     if (!mounted) return;
 
     setState(() {
-      _messages.add(
-        const _Message(
-          'این یک پاسخ آزمایشی است. به‌زودی به هوش مصنوعی وصل می‌شوم!',
-          isUser: false,
-        ),
-      );
+      _messages.add(_Message(reply, isUser: false, isError: failed));
       _typing = false;
     });
     _scrollToBottom();
