@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_background.dart';
 import '../auth/login_screen.dart';
 
 class _OnboardingPage {
-  final IconData icon;
+  final String image;
   final String title;
   final String description;
 
   const _OnboardingPage({
-    required this.icon,
+    required this.image,
     required this.title,
     required this.description,
   });
@@ -16,17 +17,17 @@ class _OnboardingPage {
 
 const _pages = [
   _OnboardingPage(
-    icon: Icons.smart_toy_rounded,
+    image: 'onboarding_1.jpg',
     title: 'خرید هوشمندانه',
     description: 'هر چیزی که می‌خواهی پیدا کن.',
   ),
   _OnboardingPage(
-    icon: Icons.balance_rounded,
+    image: 'onboarding_2.jpg',
     title: 'مقایسه آسان',
     description: 'بهترین گزینه را انتخاب کن.',
   ),
   _OnboardingPage(
-    icon: Icons.verified_user_rounded,
+    image: 'onboarding_3.jpg',
     title: 'خرید مطمئن',
     description: 'مستقیم به دیجی‌کالا برو.',
   ),
@@ -67,69 +68,111 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: PageView.builder(
-                controller: _controller,
-                itemCount: _pages.length,
-                onPageChanged: (i) => setState(() => _index = i),
-                itemBuilder: (context, i) {
-                  final page = _pages[i];
-                  return Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // جای تصویر؛ بعداً با عکس خودت عوضش کن
-                        Icon(page.icon, size: 140, color: AppColors.green),
-                        const SizedBox(height: 32),
-                        Text(
-                          page.title,
-                          style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          page.description,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                      ],
+      body: AppBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: PageView.builder(
+                  controller: _controller,
+                  itemCount: _pages.length,
+                  onPageChanged: (i) => setState(() => _index = i),
+                  itemBuilder: (context, i) => _PageContent(page: _pages[i]),
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(_pages.length, (i) {
+                  final active = i == _index;
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: active ? 24 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: active ? AppColors.green : AppColors.gold,
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   );
-                },
+                }),
               ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_pages.length, (i) {
-                final active = i == _index;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: active ? 24 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: active ? AppColors.green : AppColors.gold,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                );
-              }),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: ElevatedButton(
-                onPressed: _next,
-                child: Text(_isLast ? 'شروع' : 'بعدی'),
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: ElevatedButton(
+                  onPressed: _next,
+                  child: Text(_isLast ? 'شروع' : 'بعدی'),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _PageContent extends StatelessWidget {
+  final _OnboardingPage page;
+
+  const _PageContent({required this.page});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        // نیمه‌ی بالا: تصویر
+        Expanded(
+          flex: 5,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: Image.asset(
+                    'assets/images/${page.image}',
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) => Container(
+                      color: AppColors.darkGreen,
+                      child: const Icon(
+                        Icons.image_rounded,
+                        size: 64,
+                        color: AppColors.gold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        // نیمه‌ی پایین: متن
+        Expanded(
+          flex: 3,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  page.title,
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  page.description,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

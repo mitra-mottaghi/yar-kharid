@@ -16,6 +16,7 @@ const List<Product> sampleProducts = [
     price: 18900000,
     rating: 4.8,
     description: 'گوشی اقتصادی با صفحه‌نمایش بزرگ و باتری قوی.',
+    image: 'galaxy_a15.jpg',
     specs: {
       'صفحه‌نمایش': '۶.۵ اینچ',
       'رم': '۸ گیگابایت',
@@ -30,6 +31,7 @@ const List<Product> sampleProducts = [
     price: 16900000,
     rating: 4.6,
     description: 'گوشی با دوربین ۱۰۸ مگاپیکسلی و قیمت مناسب.',
+    image: 'redmi_13.jpg',
     specs: {
       'صفحه‌نمایش': '۶.۷۹ اینچ',
       'رم': '۸ گیگابایت',
@@ -44,6 +46,7 @@ const List<Product> sampleProducts = [
     price: 69900000,
     rating: 4.9,
     description: 'گوشی پرچم‌دار اپل با دوربین عالی.',
+    image: 'iphone_15.jpg',
     specs: {
       'صفحه‌نمایش': '۶.۱ اینچ',
       'رم': '۶ گیگابایت',
@@ -58,6 +61,7 @@ const List<Product> sampleProducts = [
     price: 42000000,
     rating: 4.4,
     description: 'لپ‌تاپ مناسب کار روزمره و دانشجویی.',
+    image: 'vivobook_15.jpg',
     specs: {
       'صفحه‌نمایش': '۱۵.۶ اینچ',
       'رم': '۱۶ گیگابایت',
@@ -72,6 +76,7 @@ const List<Product> sampleProducts = [
     price: 35500000,
     rating: 4.3,
     description: 'لپ‌تاپ اقتصادی با عملکرد خوب.',
+    image: 'ideapad_3.jpg',
     specs: {
       'صفحه‌نمایش': '۱۵.۶ اینچ',
       'رم': '۸ گیگابایت',
@@ -81,13 +86,14 @@ const List<Product> sampleProducts = [
   ),
   Product(
     id: 'p6',
-    name: 'جاروبرقی بوشی',
+    name: 'جاروبرقی بوش',
     category: 'لوازم خانگی',
     price: 9800000,
     rating: 4.2,
     description: 'جاروبرقی قدرتمند با فیلتر هپا.',
+    image: 'vacuum.jpg',
     specs: {
-      'توان': '۲۲۰۰ وات',
+      'توان': '۲۰۰۰ وات',
       'ظرفیت': '۳ لیتر',
       'وزن': '۵ کیلوگرم',
     },
@@ -99,6 +105,7 @@ const List<Product> sampleProducts = [
     price: 2100000,
     rating: 4.1,
     description: 'ساندویچ‌ساز با صفحات نچسب.',
+    image: 'sandwich_maker.webp',
     specs: {
       'توان': '۷۵۰ وات',
       'جنس صفحه': 'نچسب',
@@ -111,6 +118,7 @@ const List<Product> sampleProducts = [
     price: 3200000,
     rating: 4.5,
     description: 'کفش سبک و راحت برای پیاده‌روی و دویدن.',
+    image: 'sport_shoes.jpg',
     specs: {
       'جنس': 'پارچه‌ای تنفس‌پذیر',
       'کاربری': 'پیاده‌روی و دویدن',

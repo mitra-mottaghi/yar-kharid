@@ -3,6 +3,7 @@ import '../../core/data/sample_products.dart';
 import '../../core/models/product.dart';
 import '../../core/state/compare.dart';
 import '../../core/theme/app_colors.dart';
+import '../products/product_image.dart';
 
 class CompareScreen extends StatelessWidget {
   const CompareScreen({super.key});
@@ -150,15 +151,12 @@ class _HeaderCell extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       child: Column(
         children: [
-          // جای عکس محصول؛ بعداً با عکس خودت عوضش کن
-          Container(
-            height: 56,
-            width: 56,
-            decoration: BoxDecoration(
-              color: AppColors.cream,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(Icons.image_rounded, color: AppColors.gold),
+          ProductImage(
+            image: product.image,
+            category: product.category,
+            width: 72,
+            height: 72,
+            radius: 12,
           ),
           const SizedBox(height: 6),
           Text(

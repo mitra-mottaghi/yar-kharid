@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/services/chat_service.dart';
+import '../../core/state/navigation.dart';
 import '../../core/state/settings.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -28,10 +29,25 @@ class _ChatScreenState extends State<ChatScreen> {
   bool _typing = false;
 
   @override
+  void initState() {
+    super.initState();
+    AppNav.pendingQuestion.addListener(_onPendingQuestion);
+  }
+
+  @override
   void dispose() {
+    AppNav.pendingQuestion.removeListener(_onPendingQuestion);
     _controller.dispose();
     _scroll.dispose();
     super.dispose();
+  }
+
+  /// وقتی از صفحه‌ی محصول سؤالی برای دستیار فرستاده می‌شود.
+  void _onPendingQuestion() {
+    final question = AppNav.pendingQuestion.value;
+    if (question == null) return;
+    AppNav.pendingQuestion.value = null;
+    _send(question);
   }
 
   void _scrollToBottom() {

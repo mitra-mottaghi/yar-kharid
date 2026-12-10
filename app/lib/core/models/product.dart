@@ -7,6 +7,10 @@ class Product {
   final String description;
   final Map<String, String> specs;
 
+  /// اسم فایل عکس داخل assets/images (مثلاً 'galaxy_a15.jpg').
+  /// اگه خالی باشد، کادر جایگزین نشان داده می‌شود.
+  final String? image;
+
   /// لینک دقیق صفحه‌ی محصول در هر فروشگاه (اختیاری).
   /// کلیدها: digikala, torob, technolife, emalls
   final Map<String, String> storeLinks;
@@ -19,6 +23,7 @@ class Product {
     required this.rating,
     required this.description,
     required this.specs,
+    this.image,
     this.storeLinks = const {},
   });
 }

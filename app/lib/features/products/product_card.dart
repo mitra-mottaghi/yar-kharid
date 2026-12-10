@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/product.dart';
 import '../../core/state/favorites.dart';
 import '../../core/theme/app_colors.dart';
+import 'product_image.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -23,19 +24,12 @@ class ProductCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // جای عکس محصول؛ بعداً با عکس خودت عوضش کن
-              Container(
+              ProductImage(
+                image: product.image,
+                category: product.category,
                 width: 90,
                 height: 90,
-                decoration: BoxDecoration(
-                  color: AppColors.cream,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.image_rounded,
-                  size: 40,
-                  color: AppColors.gold,
-                ),
+                radius: 12,
               ),
               const SizedBox(width: 12),
               Expanded(

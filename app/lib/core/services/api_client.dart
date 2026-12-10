@@ -1,0 +1,90 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class ApiException implements Exception {
+  final String message;
+  final int? statusCode;
+
+  const ApiException(this.message, [this.statusCode]);
+
+  @override
+  String toString() => message;
+}
+
+/// ارتباط با بک‌اند (با توکن ورود).
+class ApiClient {
+  ApiClient._();
+
+  /// روی کروم و دسکتاپ همین است؛
+  /// روی شبیه‌ساز اندروید باید http://10.0.2.2:8000 باشد.
+  static const baseUrl = 'http://127.0.0.1:8000';
+
+  /// توکن ورود؛ بعد از ورود موفق مقدار می‌گیرد.
+  static String? token;
+
+  static Map<String, String> get _headers => {
+        'Content-Type': 'application/json; charset=utf-8',
+        if (token != null) 'Authorization': 'Bearer $token',
+      };
+
+  static Future<Map<String, dynamic>> get(String path) {
+    return _send(
+      () => http.get(Uri.parse('$baseUrl$path'), headers: _headers),
+    );
+  }
+
+  static Future<Map<String, dynamic>> post(
+    String path,
+    Map<String, dynamic> body,
+  ) {
+    return _send(
+      () => http.post(
+        Uri.parse('$baseUrl$path'),
+        headers: _headers,
+        body: jsonEncode(body),
+      ),
+    );
+  }
+
+  static Future<Map<String, dynamic>> put(
+    String path,
+    Map<String, dynamic> body,
+  ) {
+    return _send(
+      () => http.put(
+        Uri.parse('$baseUrl$path'),
+        headers: _headers,
+        body: jsonEncode(body),
+      ),
+    );
+  }
+
+  static Future<Map<String, dynamic>> _send(
+    Future<http.Response> Function() request,
+  ) async {
+    http.Response response;
+    try {
+      response = await request().timeout(const Duration(seconds: 20));
+    } catch (_) {
+      throw const ApiException(
+        'ارتباط با سرور برقرار نشد. مطمئن شو بک‌اند روشن است.',
+      );
+    }
+
+    dynamic data;
+    try {
+      data = jsonDecode(utf8.decode(response.bodyBytes));
+    } catch (_) {
+      data = null;
+    }
+
+    final ok = response.statusCode >= 200 && response.statusCode < 300;
+    if (ok && data is Map<String, dynamic>) return data;
+
+    var message = 'خطایی رخ داد (${response.statusCode})';
+    if (data is Map && data['detail'] is String) {
+      message = data['detail'] as String;
+    }
+    throw ApiException(message, response.statusCode);
+  }
+}

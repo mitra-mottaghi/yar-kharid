@@ -4,8 +4,10 @@ import '../../core/data/stores.dart';
 import '../../core/models/product.dart';
 import '../../core/state/compare.dart';
 import '../../core/state/favorites.dart';
+import '../../core/state/navigation.dart';
 import '../../core/theme/app_colors.dart';
 import '../compare/compare_screen.dart';
+import 'product_image.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -35,6 +37,15 @@ class ProductDetailScreen extends StatelessWidget {
         ),
       );
     }
+  }
+
+  /// بستن صفحه‌ی محصول، رفتن به تب دستیار و فرستادن سؤال درباره‌ی این محصول.
+  void _askAssistant(BuildContext context) {
+    AppNav.pendingQuestion.value =
+        'درباره‌ی «${product.name}» (قیمت ${formatPrice(product.price)}) '
+        'توضیح کوتاه بده و بگو برای چه کسی مناسب است.';
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    AppNav.tabIndex.value = AppNav.assistant;
   }
 
   @override
@@ -72,18 +83,12 @@ class ProductDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // جای عکس محصول؛ بعداً با عکس خودت عوضش کن
-          Container(
-            height: 220,
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: const Icon(
-              Icons.image_rounded,
-              size: 80,
-              color: AppColors.gold,
-            ),
+          ProductImage(
+            image: product.image,
+            category: product.category,
+            width: double.infinity,
+            height: 240,
+            radius: 20,
           ),
           const SizedBox(height: 16),
           Text(
@@ -203,17 +208,13 @@ class ProductDetailScreen extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: OutlinedButton(
-            onPressed: () {
-              // TODO: اتصال به چت دستیار (در قدم‌های بعدی)
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('به‌زودی')),
-              );
-            },
+          child: OutlinedButton.icon(
+            onPressed: () => _askAssistant(context),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
             ),
-            child: const Text('بپرس از دستیار درباره‌ی این محصول'),
+            icon: const Icon(Icons.smart_toy_rounded),
+            label: const Text('بپرس از دستیار درباره‌ی این محصول'),
           ),
         ),
       ),

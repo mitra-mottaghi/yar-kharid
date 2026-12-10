@@ -10,4 +10,8 @@ class AppNav {
   static const profile = 3;
 
   static final ValueNotifier<int> tabIndex = ValueNotifier<int>(home);
+
+  /// سؤالی که باید به‌محض باز شدن چت برای دستیار فرستاده شود.
+  static final ValueNotifier<String?> pendingQuestion =
+      ValueNotifier<String?>(null);
 }
