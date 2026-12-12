@@ -3,7 +3,7 @@ import '../../core/state/compare.dart';
 import '../../core/state/favorites.dart';
 import '../../core/state/session.dart';
 import '../../core/state/settings.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../auth/login_screen.dart';
 import 'edit_profile_screen.dart';
 
@@ -36,8 +36,6 @@ class ProfileScreen extends StatelessWidget {
           final name = Settings.username.value;
           final email = Settings.email.value;
           final phone = Settings.phone.value;
-          final initial =
-              name.isEmpty ? '؟' : String.fromCharCode(name.runes.first);
 
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -45,19 +43,7 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Column(
                 children: [
-                  // جای عکس پروفایل؛ انتخاب عکس در قدم بعدی اضافه می‌شود
-                  CircleAvatar(
-                    radius: 48,
-                    backgroundColor: AppColors.green,
-                    child: Text(
-                      initial,
-                      style: const TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ),
+                  const UserAvatar(radius: 48),
                   const SizedBox(height: 12),
                   Text(
                     name,

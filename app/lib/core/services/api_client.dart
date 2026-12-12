@@ -59,6 +59,26 @@ class ApiClient {
     );
   }
 
+  /// آپلود فایل (مثلاً عکس پروفایل).
+  static Future<Map<String, dynamic>> upload(
+    String path, {
+    required String field,
+    required List<int> bytes,
+    required String filename,
+  }) {
+    return _send(() async {
+      final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'));
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
+      request.files.add(
+        http.MultipartFile.fromBytes(field, bytes, filename: filename),
+      );
+      final streamed = await request.send();
+      return http.Response.fromStream(streamed);
+    });
+  }
+
   static Future<Map<String, dynamic>> _send(
     Future<http.Response> Function() request,
   ) async {

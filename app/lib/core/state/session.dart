@@ -2,7 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_client.dart';
 import 'settings.dart';
 
-/// وضعیت ورود کاربر: ثبت‌نام، ورود، ماندن در حساب و خروج.
+/// وضعیت ورود کاربر: ثبت‌نام، ورود، ماندن در حساب، ویرایش پروفایل و خروج.
 class Session {
   Session._();
 
@@ -47,6 +47,31 @@ class Session {
       'password': password,
     });
     await _start(data);
+  }
+
+  /// ذخیره‌ی ویرایش پروفایل روی سرور.
+  static Future<void> updateProfile({
+    required String name,
+    required String email,
+    required String phone,
+  }) async {
+    final data = await ApiClient.put('/me', {
+      'name': name,
+      'email': email,
+      'phone': phone,
+    });
+    _apply(data);
+  }
+
+  /// آپلود عکس پروفایل.
+  static Future<void> uploadAvatar(List<int> bytes, String filename) async {
+    final data = await ApiClient.upload(
+      '/me/avatar',
+      field: 'file',
+      bytes: bytes,
+      filename: filename,
+    );
+    _apply(data);
   }
 
   static Future<void> logout() async {

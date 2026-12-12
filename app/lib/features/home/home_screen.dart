@@ -5,6 +5,7 @@ import '../../core/state/favorites.dart';
 import '../../core/state/navigation.dart';
 import '../../core/state/settings.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/user_avatar.dart';
 import '../products/product_card.dart';
 import '../products/product_detail_screen.dart';
 import '../products/product_image.dart';
@@ -141,11 +142,7 @@ class _Header extends StatelessWidget {
         InkWell(
           customBorder: const CircleBorder(),
           onTap: () => AppNav.tabIndex.value = AppNav.profile,
-          child: const CircleAvatar(
-            radius: 24,
-            backgroundColor: AppColors.green,
-            child: Icon(Icons.person_rounded, color: AppColors.white),
-          ),
+          child: const UserAvatar(radius: 24),
         ),
         const SizedBox(width: 12),
         Expanded(
