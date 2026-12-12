@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 import db
 import validation
 from demo import demo_reply
+from rate_limit import RateLimiter
 from security import create_token, decode_token, hash_password, verify_password
 
 load_dotenv()
@@ -33,6 +34,9 @@ client = OpenAI(api_key=API_KEY, base_url=BASE_URL) if API_KEY else None
 USE_DEMO = os.getenv("AI_MODE", "deepseek").lower() == "demo" or client is None
 
 logger = logging.getLogger("yar-kharid")
+
+# هر کاربر در هر دقیقه حداکثر ۱۰ پیام به دستیار
+chat_limiter = RateLimiter(max_calls=10, per_seconds=60)
 
 UPLOAD_DIR = Path(__file__).parent / "uploads"
 AVATAR_DIR = UPLOAD_DIR / "avatars"
@@ -95,8 +99,7 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    messages: list[ChatMessage] = Field(min_length=1)
-    username: str = Field(default="", max_length=50)
+    messages: list[ChatMessage] = Field(min_length=1, max_length=40)
 
 
 class ChatResponse(BaseModel):
@@ -250,14 +253,17 @@ def health():
 
 
 @app.post("/chat", response_model=ChatResponse)
-def chat(req: ChatRequest):
+def chat(req: ChatRequest, user=Depends(current_user)):
+    chat_limiter.check(user["id"])
+    username = user["name"]
+
     if USE_DEMO:
         last_user = next(
             (m.content for m in reversed(req.messages) if m.role == "user"), ""
         )
-        return ChatResponse(reply=demo_reply(last_user, req.username))
+        return ChatResponse(reply=demo_reply(last_user, username))
 
-    messages = [{"role": "system", "content": build_system_prompt(req.username)}]
+    messages = [{"role": "system", "content": build_system_prompt(username)}]
     messages += [m.model_dump() for m in req.messages[-20:]]
 
     try:

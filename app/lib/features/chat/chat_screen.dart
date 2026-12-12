@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/services/api_client.dart';
 import '../../core/services/chat_service.dart';
 import '../../core/state/navigation.dart';
-import '../../core/state/settings.dart';
 import '../../core/theme/app_colors.dart';
 
 class _Message {
@@ -86,12 +86,12 @@ class _ChatScreenState extends State<ChatScreen> {
     String reply;
     var failed = false;
     try {
-      reply = await ChatService.send(
-        messages: _history(),
-        username: Settings.username.value,
-      );
+      reply = await ChatService.send(messages: _history());
+    } on ApiException catch (e) {
+      reply = e.message;
+      failed = true;
     } catch (_) {
-      reply = 'ارتباط با سرور برقرار نشد. مطمئن شو بک‌اند روشن است.';
+      reply = 'مشکلی پیش آمد، دوباره تلاش کن';
       failed = true;
     }
     if (!mounted) return;
