@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 
 import db
 import validation
+from products import router as products_router
 from demo import demo_reply
 from rate_limit import RateLimiter
 from security import create_token, decode_token, hash_password, verify_password
@@ -56,6 +57,7 @@ app.add_middleware(
 )
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+app.include_router(products_router)
 
 bearer = HTTPBearer(auto_error=False)
 
