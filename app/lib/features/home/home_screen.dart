@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import '../../core/data/sample_products.dart';
 import '../../core/models/product.dart';
+import '../../core/services/api_client.dart';
+import '../../core/services/product_service.dart';
 import '../../core/state/favorites.dart';
 import '../../core/state/navigation.dart';
 import '../../core/state/settings.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/load_error.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../products/product_card.dart';
 import '../products/product_detail_screen.dart';
@@ -27,13 +29,58 @@ const _categories = [
   _Category('پوشاک', 'category_clothes.jpg', Icons.checkroom_rounded),
 ];
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
-  void _openList(BuildContext context, [String? category]) {
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<Product> _suggested = [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final items = await ProductService.list();
+      if (!mounted) return;
+      setState(() {
+        _suggested = items.take(3).toList();
+        _loading = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'مشکلی پیش آمد، دوباره تلاش کن';
+        _loading = false;
+      });
+    }
+  }
+
+  void _openList(BuildContext context, {String? category, String query = ''}) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ProductListScreen(initialCategory: category),
+        builder: (_) => ProductListScreen(
+          initialCategory: category,
+          initialQuery: query,
+        ),
       ),
     );
   }
@@ -46,11 +93,41 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildSuggestions(BuildContext context) {
+    if (_loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 32),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (_error != null) {
+      return LoadError(message: _error!, onRetry: _load);
+    }
+    if (_suggested.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 32),
+        child: Center(child: Text('محصولی برای نمایش نیست')),
+      );
+    }
+
+    final featured = _suggested.first;
+    return Column(
+      children: [
+        _FeaturedCard(
+          product: featured,
+          onTap: () => _openProduct(context, featured),
+        ),
+        const SizedBox(height: 12),
+        for (final p in _suggested.skip(1)) ...[
+          ProductCard(product: p, onTap: () => _openProduct(context, p)),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final featured = sampleProducts.first;
-    final others = sampleProducts.skip(1).take(2).toList();
-
     return SafeArea(
       child: Stack(
         children: [
@@ -60,7 +137,9 @@ class HomeScreen extends StatelessWidget {
             children: [
               const _Header(),
               const SizedBox(height: 16),
-              const _SearchBar(),
+              _SearchBar(
+                onSubmit: (q) => _openList(context, query: q),
+              ),
               const SizedBox(height: 20),
               LayoutBuilder(
                 builder: (context, constraints) {
@@ -75,7 +154,7 @@ class HomeScreen extends StatelessWidget {
                         _CategoryItem(
                           category: c,
                           size: size,
-                          onTap: () => _openList(context, c.label),
+                          onTap: () => _openList(context, category: c.label),
                         ),
                     ],
                   );
@@ -100,15 +179,7 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              _FeaturedCard(
-                product: featured,
-                onTap: () => _openProduct(context, featured),
-              ),
-              const SizedBox(height: 12),
-              for (final p in others) ...[
-                ProductCard(product: p, onTap: () => _openProduct(context, p)),
-                const SizedBox(height: 12),
-              ],
+              _buildSuggestions(context),
             ],
           ),
           // دکمه‌ی چسبان: با اسکرول سر جایش می‌ماند
@@ -170,15 +241,44 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _SearchBar extends StatelessWidget {
-  const _SearchBar();
+/// نوار جستجو: با زدن Enter یا دکمه‌ی جستجو، صفحه‌ی نتایج باز می‌شود.
+class _SearchBar extends StatefulWidget {
+  final void Function(String query) onSubmit;
+
+  const _SearchBar({required this.onSubmit});
+
+  @override
+  State<_SearchBar> createState() => _SearchBarState();
+}
+
+class _SearchBarState extends State<_SearchBar> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final q = _controller.text.trim();
+    if (q.isEmpty) return;
+    widget.onSubmit(q);
+    _controller.clear();
+  }
 
   @override
   Widget build(BuildContext context) {
     return TextField(
+      controller: _controller,
+      textInputAction: TextInputAction.search,
+      onSubmitted: (_) => _submit(),
       decoration: InputDecoration(
         hintText: 'جستجو در محصولات...',
-        prefixIcon: const Icon(Icons.search_rounded),
+        prefixIcon: IconButton(
+          icon: const Icon(Icons.search_rounded),
+          onPressed: _submit,
+        ),
         filled: true,
         fillColor: AppColors.field(context),
         border: OutlineInputBorder(

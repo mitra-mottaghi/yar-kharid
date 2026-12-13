@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import '../../core/data/sample_products.dart';
 import '../../core/models/product.dart';
+import '../../core/services/product_service.dart';
 import '../../core/state/compare.dart';
 import '../../core/theme/app_colors.dart';
 import '../products/product_image.dart';
@@ -23,9 +23,11 @@ class CompareScreen extends StatelessWidget {
       body: ValueListenableBuilder<List<String>>(
         valueListenable: Compare.ids,
         builder: (context, ids, child) {
-          final products = [
-            for (final id in ids) sampleProducts.firstWhere((p) => p.id == id),
-          ];
+          final products = <Product>[];
+          for (final id in ids) {
+            final p = ProductService.byId(id);
+            if (p != null) products.add(p);
+          }
           if (products.length < 2) return const _EmptyState();
           return _CompareTable(products: products);
         },

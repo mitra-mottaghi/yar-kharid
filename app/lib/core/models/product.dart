@@ -26,6 +26,22 @@ class Product {
     this.image,
     this.storeLinks = const {},
   });
+
+  factory Product.fromJson(Map<String, dynamic> json) {
+    return Product(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      category: json['category'] as String,
+      price: (json['price'] as num).toInt(),
+      rating: (json['rating'] as num).toDouble(),
+      description: json['description'] as String,
+      specs: Map<String, String>.from(json['specs'] as Map),
+      image: json['image'] as String?,
+      storeLinks: Map<String, String>.from(
+        (json['store_links'] as Map?) ?? const {},
+      ),
+    );
+  }
 }
 
 /// تبدیل ارقام انگلیسی به فارسی

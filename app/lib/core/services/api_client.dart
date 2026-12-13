@@ -27,36 +27,53 @@ class ApiClient {
         if (token != null) 'Authorization': 'Bearer $token',
       };
 
-  static Future<Map<String, dynamic>> get(String path) {
-    return _send(
+  static Future<Map<String, dynamic>> get(String path) async {
+    final data = await _send(
       () => http.get(Uri.parse('$baseUrl$path'), headers: _headers),
     );
+    if (data is Map<String, dynamic>) return data;
+    throw const ApiException('پاسخ سرور نامعتبر است');
+  }
+
+  /// برای مسیرهایی که لیست برمی‌گردانند (مثل /products).
+  static Future<List<dynamic>> getList(
+    String path, {
+    Map<String, String>? query,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: query);
+    final data = await _send(() => http.get(uri, headers: _headers));
+    if (data is List) return data;
+    throw const ApiException('پاسخ سرور نامعتبر است');
   }
 
   static Future<Map<String, dynamic>> post(
     String path,
     Map<String, dynamic> body,
-  ) {
-    return _send(
+  ) async {
+    final data = await _send(
       () => http.post(
         Uri.parse('$baseUrl$path'),
         headers: _headers,
         body: jsonEncode(body),
       ),
     );
+    if (data is Map<String, dynamic>) return data;
+    throw const ApiException('پاسخ سرور نامعتبر است');
   }
 
   static Future<Map<String, dynamic>> put(
     String path,
     Map<String, dynamic> body,
-  ) {
-    return _send(
+  ) async {
+    final data = await _send(
       () => http.put(
         Uri.parse('$baseUrl$path'),
         headers: _headers,
         body: jsonEncode(body),
       ),
     );
+    if (data is Map<String, dynamic>) return data;
+    throw const ApiException('پاسخ سرور نامعتبر است');
   }
 
   /// آپلود فایل (مثلاً عکس پروفایل).
@@ -65,8 +82,8 @@ class ApiClient {
     required String field,
     required List<int> bytes,
     required String filename,
-  }) {
-    return _send(() async {
+  }) async {
+    final data = await _send(() async {
       final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'));
       if (token != null) {
         request.headers['Authorization'] = 'Bearer $token';
@@ -77,9 +94,11 @@ class ApiClient {
       final streamed = await request.send();
       return http.Response.fromStream(streamed);
     });
+    if (data is Map<String, dynamic>) return data;
+    throw const ApiException('پاسخ سرور نامعتبر است');
   }
 
-  static Future<Map<String, dynamic>> _send(
+  static Future<dynamic> _send(
     Future<http.Response> Function() request,
   ) async {
     http.Response response;
@@ -99,7 +118,7 @@ class ApiClient {
     }
 
     final ok = response.statusCode >= 200 && response.statusCode < 300;
-    if (ok && data is Map<String, dynamic>) return data;
+    if (ok && data != null) return data;
 
     var message = 'خطایی رخ داد (${response.statusCode})';
     if (data is Map && data['detail'] is String) {
