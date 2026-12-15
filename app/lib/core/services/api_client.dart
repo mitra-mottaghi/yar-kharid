@@ -15,9 +15,14 @@ class ApiException implements Exception {
 class ApiClient {
   ApiClient._();
 
-  /// روی کروم و دسکتاپ همین است؛
-  /// روی شبیه‌ساز اندروید باید http://10.0.2.2:8000 باشد.
-  static const baseUrl = 'http://127.0.0.1:8000';
+  /// آدرس بک‌اند. پیش‌فرض برای کروم و دسکتاپ است.
+  /// برای آدرس دیگر موقع اجرا بده، مثلاً:
+  ///   flutter run --dart-define=API_URL=http://10.0.2.2:8000
+  /// (10.0.2.2 آدرس کامپیوتر شما از داخل شبیه‌ساز اندروید است.)
+  static const baseUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'http://127.0.0.1:8000',
+  );
 
   /// توکن ورود؛ بعد از ورود موفق مقدار می‌گیرد.
   static String? token;

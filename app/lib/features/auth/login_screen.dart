@@ -123,14 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       validator: Validators.password,
                     ),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton(
-                        onPressed: () {},
-                        child: const Text('فراموشی رمز؟'),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: _loading ? null : _submit,
                       child: _loading
