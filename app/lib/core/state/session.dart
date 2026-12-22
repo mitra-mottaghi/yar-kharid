@@ -17,7 +17,7 @@ class Session {
 
     ApiClient.token = saved;
     try {
-      _apply(await ApiClient.get('/me'));
+      _apply(await ApiClient.get('/me', notifyUnauthorized: false));
       return true;
     } on ApiException catch (e) {
       ApiClient.token = null;

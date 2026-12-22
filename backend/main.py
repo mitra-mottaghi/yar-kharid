@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
@@ -35,10 +35,21 @@ client = OpenAI(api_key=API_KEY, base_url=BASE_URL) if API_KEY else None
 # حالت نمایشی: وقتی AI_MODE=demo باشد یا کلیدی نباشد، پاسخ‌های آماده می‌دهد.
 USE_DEMO = os.getenv("AI_MODE", "deepseek").lower() == "demo" or client is None
 
+# مبداهای مجاز برای دسترسی از مرورگر (با ویرگول جدا شوند).
+# خالی یعنی همه (فقط برای توسعه)؛ روی سرور واقعی حتماً مقدار بده.
+CORS_ORIGINS = [
+    o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
+]
+
 logger = logging.getLogger("yar-kharid")
 
-# هر کاربر در هر دقیقه حداکثر ۱۰ پیام به دستیار
-chat_limiter = RateLimiter(max_calls=10, per_seconds=60)
+# محدودیت‌ها
+chat_limiter = RateLimiter(10, 60, "تعداد پیام‌ها زیاد است")
+login_limiter = RateLimiter(8, 300, "تلاش‌های ناموفق زیاد است")
+register_limiter = RateLimiter(10, 3600, "ثبت‌نام‌های زیادی از این آدرس انجام شده")
+
+# برای برابر کردن زمان ورود وقتی حسابی وجود ندارد
+_DUMMY_HASH = hash_password("dummy-password-1")
 
 UPLOAD_DIR = Path(__file__).parent / "uploads"
 AVATAR_DIR = UPLOAD_DIR / "avatars"
@@ -49,10 +60,9 @@ db.init_db()
 
 app = FastAPI(title="Yar Kharid API")
 
-# برای توسعه همه‌ی مبداها مجازند؛ موقع انتشار باید محدود شود.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS or ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -112,6 +122,10 @@ class ChatResponse(BaseModel):
 # ---------- کمکی‌ها ----------
 
 
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
 def user_out(row) -> UserOut:
     return UserOut(
         id=row["id"],
@@ -147,7 +161,9 @@ def detect_image_ext(data: bytes) -> Optional[str]:
 
 
 @app.post("/auth/register", response_model=AuthResponse, status_code=201)
-def register(req: RegisterRequest):
+def register(req: RegisterRequest, request: Request):
+    register_limiter.check(client_ip(request))
+
     try:
         name = validation.check_name(req.name)
         identifier = validation.check_identifier(req.identifier)
@@ -169,13 +185,25 @@ def register(req: RegisterRequest):
 
 
 @app.post("/auth/login", response_model=AuthResponse)
-def login(req: LoginRequest):
+def login(req: LoginRequest, request: Request):
     identifier = validation.normalize_identifier(req.identifier)
+    key = f"{client_ip(request)}|{identifier}"
+    login_limiter.ensure_allowed(key)
+
     row = db.find_user_by_identifier(identifier)
-    if row is None or not verify_password(req.password, row["password_hash"]):
+    if row is None:
+        verify_password(req.password, _DUMMY_HASH)  # زمان پاسخ را برابر نگه می‌دارد
+        ok = False
+    else:
+        ok = verify_password(req.password, row["password_hash"])
+
+    if not ok:
+        login_limiter.record(key)
         raise HTTPException(
             status_code=401, detail="ایمیل/موبایل یا رمز عبور اشتباه است"
         )
+
+    login_limiter.reset(key)
     return AuthResponse(token=create_token(row["id"]), user=user_out(row))
 
 

@@ -27,14 +27,21 @@ class ApiClient {
   /// توکن ورود؛ بعد از ورود موفق مقدار می‌گیرد.
   static String? token;
 
+  /// وقتی سرور توکن را نپذیرد (نشست تمام شده) صدا زده می‌شود.
+  static void Function()? onUnauthorized;
+
   static Map<String, String> get _headers => {
         'Content-Type': 'application/json; charset=utf-8',
         if (token != null) 'Authorization': 'Bearer $token',
       };
 
-  static Future<Map<String, dynamic>> get(String path) async {
+  static Future<Map<String, dynamic>> get(
+    String path, {
+    bool notifyUnauthorized = true,
+  }) async {
     final data = await _send(
       () => http.get(Uri.parse('$baseUrl$path'), headers: _headers),
+      notifyUnauthorized: notifyUnauthorized,
     );
     if (data is Map<String, dynamic>) return data;
     throw const ApiException('پاسخ سرور نامعتبر است');
@@ -104,8 +111,9 @@ class ApiClient {
   }
 
   static Future<dynamic> _send(
-    Future<http.Response> Function() request,
-  ) async {
+    Future<http.Response> Function() request, {
+    bool notifyUnauthorized = true,
+  }) async {
     http.Response response;
     try {
       response = await request().timeout(const Duration(seconds: 20));
@@ -113,6 +121,11 @@ class ApiClient {
       throw const ApiException(
         'ارتباط با سرور برقرار نشد. مطمئن شو بک‌اند روشن است.',
       );
+    }
+
+    // نشست تمام شده: فقط وقتی کاربر واردشده بوده خبر می‌دهیم
+    if (response.statusCode == 401 && notifyUnauthorized && token != null) {
+      onUnauthorized?.call();
     }
 
     dynamic data;
