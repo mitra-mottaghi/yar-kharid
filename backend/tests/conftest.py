@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 
 # تنظیمات تست باید قبل از import کردن برنامه اعمال شوند
-os.environ["JWT_SECRET"] = "test-secret-key"
+os.environ["JWT_SECRET"] = "test-secret-key-for-ci-0123456789abcdef-long"
 os.environ["AI_MODE"] = "demo"
 os.environ["DEEPSEEK_API_KEY"] = ""
 
