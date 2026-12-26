@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class ApiException implements Exception {
@@ -17,8 +19,8 @@ class ApiClient {
 
   /// آدرس بک‌اند. پیش‌فرض برای کروم و دسکتاپ است.
   /// برای آدرس دیگر موقع اجرا بده، مثلاً:
-  ///   flutter run --dart-define=API_URL=http://10.0.2.2:8000
-  /// (10.0.2.2 آدرس کامپیوتر شما از داخل شبیه‌ساز اندروید است.)
+  ///   flutter run --dart-define=API_URL=https://yar-kharid-1.onrender.com
+  /// (برای شبیه‌ساز اندروید و سرور محلی: http://10.0.2.2:8000)
   static const baseUrl = String.fromEnvironment(
     'API_URL',
     defaultValue: 'http://127.0.0.1:8000',
@@ -29,6 +31,12 @@ class ApiClient {
 
   /// وقتی سرور توکن را نپذیرد (نشست تمام شده) صدا زده می‌شود.
   static void Function()? onUnauthorized;
+
+  /// وقتی یک درخواست بیشتر از ۸ ثانیه طول بکشد true می‌شود
+  /// (سرور رایگان بعد از بی‌کاری می‌خوابد و بیدار شدنش طول می‌کشد).
+  static final ValueNotifier<bool> waking = ValueNotifier<bool>(false);
+
+  static const _timeout = Duration(seconds: 75);
 
   static Map<String, String> get _headers => {
         'Content-Type': 'application/json; charset=utf-8',
@@ -114,13 +122,20 @@ class ApiClient {
     Future<http.Response> Function() request, {
     bool notifyUnauthorized = true,
   }) async {
+    final wakeTimer = Timer(const Duration(seconds: 8), () {
+      waking.value = true;
+    });
+
     http.Response response;
     try {
-      response = await request().timeout(const Duration(seconds: 20));
+      response = await request().timeout(_timeout);
     } catch (_) {
       throw const ApiException(
-        'ارتباط با سرور برقرار نشد. مطمئن شو بک‌اند روشن است.',
+        'ارتباط با سرور برقرار نشد. اینترنت را بررسی کن و دوباره تلاش کن.',
       );
+    } finally {
+      wakeTimer.cancel();
+      waking.value = false;
     }
 
     // نشست تمام شده: فقط وقتی کاربر واردشده بوده خبر می‌دهیم

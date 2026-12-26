@@ -58,6 +58,13 @@ MAX_AVATAR_BYTES = 2 * 1024 * 1024
 
 db.init_db()
 
+# حساب دمو: اگر DEMO_ACCOUNT=1 باشد، با هر بار راه‌اندازی سرور ساخته می‌شود
+if os.getenv("DEMO_ACCOUNT", "").lower() in ("1", "true", "yes"):
+    if db.find_user_by_identifier("demo@yarkharid.app") is None:
+        db.create_user(
+            "کاربر دمو", "demo@yarkharid.app", None, hash_password("Demo12345")
+        )
+
 app = FastAPI(title="Yar Kharid API")
 
 app.add_middleware(

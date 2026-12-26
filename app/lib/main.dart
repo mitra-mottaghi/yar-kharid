@@ -4,6 +4,7 @@ import 'core/state/compare.dart';
 import 'core/state/favorites.dart';
 import 'core/state/session.dart';
 import 'core/state/settings.dart';
+import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/login_screen.dart';
 import 'features/splash/splash_screen.dart';
@@ -56,9 +57,65 @@ class YarKharidApp extends StatelessWidget {
           locale: const Locale('fa'),
           supportedLocales: const [Locale('fa')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: (context, child) {
+            return Stack(
+              children: [
+                ?child,
+                ValueListenableBuilder<bool>(
+                  valueListenable: ApiClient.waking,
+                  builder: (context, waking, _) {
+                    if (!waking) return const SizedBox.shrink();
+                    return const _WakingBanner();
+                  },
+                ),
+              ],
+            );
+          },
           home: const SplashScreen(),
         );
       },
+    );
+  }
+}
+
+/// نوار بالای صفحه وقتی سرور رایگان در حال بیدار شدن است.
+class _WakingBanner extends StatelessWidget {
+  const _WakingBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: 0,
+      child: Material(
+        color: AppColors.darkGreen,
+        child: SafeArea(
+          bottom: false,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.gold,
+                  ),
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'سرور در حال بیدار شدن است، تا یک دقیقه صبر کن...',
+                    style: TextStyle(color: AppColors.white, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
